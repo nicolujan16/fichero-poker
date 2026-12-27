@@ -8,7 +8,7 @@
 :root{color-scheme:dark;--bg:#4d0c20;--felt:#94213f;--felt2:#7a1733;--dark:#32061a;--ink:#fff6ee;--soft:#f0c3c4;--sun:#ffd447}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
-main{max-width:1080px;margin:auto;padding:16px 16px 48px}
+main{max-width:1080px;margin:auto;padding:16px 16px 92px}
 h1,h2,.num{font-family:"Alfa Slab One",Rockwell,serif;font-weight:400;line-height:1.05;margin:0}
 h1{font-size:34px}h2{font-size:22px}p{margin:0}
 button,input,select{font:inherit;color:inherit}
@@ -60,6 +60,8 @@ background:radial-gradient(circle,var(--c) 0 54%,#fff 55% 59%,transparent 60%),r
 .pl button{min-height:44px;padding:4px 12px}.pl span{overflow:hidden;text-overflow:ellipsis}
 details li{font-size:14px}summary{min-height:44px;padding-top:10px;cursor:pointer;font-weight:600}
 dialog{border:0;border-radius:20px;background:var(--felt2);color:var(--ink);padding:20px;width:min(400px,calc(100vw - 32px))}dialog::backdrop{background:#000a}
+#help{position:fixed;right:16px;bottom:16px;z-index:5;width:52px;height:52px;padding:0;border-radius:50%;background:#fff;color:#32061a;font:400 26px "Alfa Slab One",serif;box-shadow:0 4px 0 #0006}
+#dlgh{padding:16px;width:min(420px,calc(100vw - 24px));max-height:88vh;overflow:auto}#dlgh img{display:block;width:100%;height:auto}#dlgh .top{position:sticky;top:-16px;display:flex;justify-content:space-between;align-items:center;margin:-16px -16px 0;padding:10px 16px;background:var(--felt2)}
 #toast{position:fixed;left:50%;bottom:20px;translate:-50%;width:max-content;max-width:90vw;background:#fff;color:#32061a;border-radius:12px;padding:10px 16px;font-weight:600;z-index:9}
 </style></head><body><main>
 <p id="msg" class="note" role="status">Conectando con la mesa…</p>
@@ -95,6 +97,8 @@ dialog{border:0;border-radius:20px;background:var(--felt2);color:var(--ink);padd
 <dialog id="dlgn"><div class="stack"><h2>Se suma alguien</h2><div id="nn" class="opt"></div><button type="button" id="nx" class="link">Cerrar</button></div></dialog>
 <dialog id="dlgp"><form id="fp" class="stack"><h2>Cambiar contraseña</h2><label for="p1">Actual<input id="p1" type="password" autocomplete="current-password" required></label><label for="p2">Nueva, de 6 letras o más<input id="p2" type="password" autocomplete="new-password" minlength="6" maxlength="72" required></label><button class="go">Guardar</button><button type="button" id="px" class="link">Cerrar</button></form></dialog>
 <dialog id="dlgb"><form id="fb" class="stack"><h2>Cambiar ciegas</h2><div class="row"><label class="x" for="b1">Chica<input id="b1" type="number" inputmode="numeric" min="0"></label><label class="x" for="b2">Grande<input id="b2" type="number" inputmode="numeric" min="1"></label></div><button class="go">Guardar</button><button type="button" id="bx" class="link">Cerrar</button></form></dialog>
+<button id="help" aria-label="Ver las jugadas del póker">?</button>
+<dialog id="dlgh" aria-labelledby="ht"><div class="top"><h2 id="ht">Jugadas del póker</h2><button type="button" id="hx">Cerrar</button></div><p class="lbl">De la que más vale a la que menos. Armás la mejor de cinco cartas entre las dos tuyas y las cinco de la mesa.</p><img src="jugadas.png" width="1080" height="4164" alt="Jugadas del póker, de la que más vale a la que menos: escalera real, escalera de color, póker, full, color, escalera, trío, doble par, par y carta alta, cada una con cinco cartas de ejemplo."></dialog>
 <p id="toast" role="status" hidden></p>
 </main><script>{
 /*ENGINE*/
@@ -255,8 +259,9 @@ $('dset').onclick=()=>{if($('amt').value==='')return;$('dlg').close();act({t:'se
 $('dout').onclick=()=>{$('dlg').close();act({t:'out',p:ed,x:!st.P.find(p=>p.id===ed).out})};
 $('nn').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('dlgn').close();const u=users.find(u=>u.id===b.dataset.i);act({t:'add',pid:u.id,name:u.name})};
 $('fb').onsubmit=e=>{e.preventDefault();const bb=int('b2',1);$('dlgb').close();act({t:'blinds',bb,sb:Math.min(int('b1',0),bb)})};
-for(const[b,d]of[['dx','dlg'],['nx','dlgn'],['bx','dlgb'],['px','dlgp']])$(b).onclick=()=>$(d).close();
+for(const[b,d]of[['dx','dlg'],['nx','dlgn'],['bx','dlgb'],['px','dlgp'],['hx','dlgh']])$(b).onclick=()=>$(d).close();
 $('undo').onclick=undo;
+$('help').onclick=()=>$('dlgh').showModal();$('dlgh').onclick=e=>{if(e.target===$('dlgh'))$('dlgh').close()};
 let arm=0;$('reset').onclick=()=>{if(Date.now()-arm>4000){arm=Date.now();$('reset').textContent='Tocá de nuevo para borrar esta partida';setTimeout(()=>$('reset').textContent='Terminar y empezar otra partida',4000);return}
   arm=0;const v=ver;draft=st.P.map(p=>p.id);ls.set('orden',draft);run(()=>rpc('mano',{token:tok,v,doc:null}))};
 
