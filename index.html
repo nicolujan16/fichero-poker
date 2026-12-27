@@ -61,7 +61,13 @@ background:radial-gradient(circle,var(--c) 0 54%,#fff 55% 59%,transparent 60%),r
 details li{font-size:14px}summary{min-height:44px;padding-top:10px;cursor:pointer;font-weight:600}
 dialog{border:0;border-radius:20px;background:var(--felt2);color:var(--ink);padding:20px;width:min(400px,calc(100vw - 32px))}dialog::backdrop{background:#000a}
 #help{position:fixed;right:16px;bottom:16px;z-index:5;width:52px;height:52px;padding:0;border-radius:50%;background:#fff;color:#32061a;font:400 26px "Alfa Slab One",serif;box-shadow:0 4px 0 #0006}
-#dlgh{padding:16px;width:min(420px,calc(100vw - 24px));max-height:88vh;overflow:auto}#dlgh img{display:block;width:100%;height:auto}#dlgh .top{position:sticky;top:-16px;display:flex;justify-content:space-between;align-items:center;margin:-16px -16px 0;padding:10px 16px;background:var(--felt2)}
+#dlgh{padding:16px;width:min(420px,calc(100vw - 24px));max-height:88vh;overflow:auto}#dlgh img{display:block;width:100%;height:auto}#dlgh .top{z-index:2;position:sticky;top:-16px;display:flex;justify-content:space-between;align-items:center;margin:-16px -16px 0;padding:10px 16px;background:var(--felt2)}
+.slots{display:flex;gap:6px;margin-top:6px}.slots button,#ranks button,#suits button{padding:0;min-height:44px;font-weight:800}
+.slots button{flex:0 1 52px;height:64px;border-radius:8px;background:#0003;border:2px dashed #ffffff70;font-size:20px;line-height:1.1;white-space:pre-line}
+.slots .full{background:#fff;color:#1c1420;border:2px solid #fff}.slots .red,#suits .red{color:#d3203f}.slots .on{border:3px solid var(--sun)}.slots .dim{background:#c9a3ae;border-color:#c9a3ae}
+#suits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#suits button{font-size:26px;background:#d9c3c8;color:#1c1420}#suits [aria-pressed=true]{background:#fff;outline:3px solid var(--sun)}
+#ranks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}#ranks button{font-size:18px}
+#res{background:var(--dark);border-radius:12px;padding:12px 14px;min-height:76px}#sim{margin-top:10px;gap:12px}
 #toast{position:fixed;left:50%;bottom:20px;translate:-50%;width:max-content;max-width:90vw;background:#fff;color:#32061a;border-radius:12px;padding:10px 16px;font-weight:600;z-index:9}
 </style></head><body><main>
 <p id="msg" class="note" role="status">Conectando con la mesa…</p>
@@ -98,7 +104,12 @@ dialog{border:0;border-radius:20px;background:var(--felt2);color:var(--ink);padd
 <dialog id="dlgp"><form id="fp" class="stack"><h2>Cambiar contraseña</h2><label for="p1">Actual<input id="p1" type="password" autocomplete="current-password" required></label><label for="p2">Nueva, de 6 letras o más<input id="p2" type="password" autocomplete="new-password" minlength="6" maxlength="72" required></label><button class="go">Guardar</button><button type="button" id="px" class="link">Cerrar</button></form></dialog>
 <dialog id="dlgb"><form id="fb" class="stack"><h2>Cambiar ciegas</h2><div class="row"><label class="x" for="b1">Chica<input id="b1" type="number" inputmode="numeric" min="0"></label><label class="x" for="b2">Grande<input id="b2" type="number" inputmode="numeric" min="1"></label></div><button class="go">Guardar</button><button type="button" id="bx" class="link">Cerrar</button></form></dialog>
 <button id="help" aria-label="Ver las jugadas del póker">?</button>
-<dialog id="dlgh" aria-labelledby="ht"><div class="top"><h2 id="ht">Jugadas del póker</h2><button type="button" id="hx">Cerrar</button></div><p class="lbl">De la que más vale a la que menos. Armás la mejor de cinco cartas entre las dos tuyas y las cinco de la mesa.</p><img src="jugadas.png" width="1080" height="4164" alt="Jugadas del póker, de la que más vale a la que menos: escalera real, escalera de color, póker, full, color, escalera, trío, doble par, par y carta alta, cada una con cinco cartas de ejemplo."></dialog>
+<dialog id="dlgh" aria-labelledby="ht"><div class="top"><h2 id="ht">Jugadas del póker</h2><button type="button" id="hx">Cerrar</button></div><button type="button" id="simgo" class="go" style="width:100%;margin:10px 0">¿Qué jugada tengo?</button>
+<div id="guia"><p class="lbl">De la que más vale a la que menos. Armás la mejor de cinco cartas entre las dos tuyas y las cinco de la mesa.</p><img src="jugadas.png" width="1080" height="4164" alt="Jugadas del póker, de la que más vale a la que menos: escalera real, escalera de color, póker, full, color, escalera, trío, doble par, par y carta alta, cada una con cinco cartas de ejemplo."></div>
+<div id="sim" class="stack" hidden><div id="res" role="status"></div>
+<div><b>Tus dos cartas</b><div class="slots" id="s0"></div></div><div><b>Las de la mesa</b><div class="slots" id="s1"></div></div>
+<div class="stack" style="gap:8px"><p class="lbl">Elegí el palo y después el número. Para cambiar una carta, tocala.</p><div id="suits"></div><div id="ranks"></div></div>
+<button type="button" id="simx">Borrar todo</button><p class="lbl">Lo que cargás acá lo ves solo vos. No cambia nada de la partida.</p></div></dialog>
 <p id="toast" role="status" hidden></p>
 </main><script>{
 /*ENGINE*/
@@ -264,6 +275,34 @@ $('undo').onclick=undo;
 $('help').onclick=()=>$('dlgh').showModal();$('dlgh').onclick=e=>{if(e.target===$('dlgh'))$('dlgh').close()};
 let arm=0;$('reset').onclick=()=>{if(Date.now()-arm>4000){arm=Date.now();$('reset').textContent='Tocá de nuevo para borrar esta partida';setTimeout(()=>$('reset').textContent='Terminar y empezar otra partida',4000);return}
   arm=0;const v=ver;draft=st.P.map(p=>p.id);ls.set('orden',draft);run(()=>rpc('mano',{token:tok,v,doc:null}))};
+
+/* simulador: carta = [valor 2-14, palo 0-3] */
+/*EV*/
+const PL={14:'ases',13:'reyes (K)',12:'reinas (Q)',11:'jotas (J)',10:'dieces',9:'nueves',8:'ochos',7:'sietes',6:'seis',5:'cincos',4:'cuatros',3:'tres',2:'dos'},RK=v=>({14:'A',13:'K',12:'Q',11:'J'})[v]||String(v),AL=v=>v===14?'as':RK(v);
+function hand5(c){
+  const g={};c.forEach(x=>g[x[0]]=(g[x[0]]||0)+1);
+  const o=Object.keys(g).map(Number).sort((a,b)=>g[b]-g[a]||b-a),n=o.map(v=>g[v]),five=c.length===5;
+  const fl=five&&c.every(x=>x[1]===c[0][1]);let top=0;
+  if(five&&o.length===5){if(o[0]-o[4]===4)top=o[0];else if(o[0]===14&&o[1]===5)top=5}
+  const cat=top&&fl?8:n[0]===4?7:n[0]===3&&n[1]===2?6:fl?5:top?4:n[0]===3?3:n[0]===2&&n[1]===2?2:n[0]===2?1:0;
+  return{cat,score:[cat,...(top?[top]:o)],use:cat===0?c.filter(x=>x[0]===o[0]):[4,5,6,8].includes(cat)?c:c.filter(x=>g[x[0]]>1),o,top}}
+function best(c){let b=null;const go=(i,p)=>{if(p.length===Math.min(5,c.length)){const h=hand5(p);if(!b||cmp(h.score,b.score)>0)b=h;return}for(let j=i;j<c.length;j++)go(j+1,[...p,c[j]])};go(0,[]);return b}
+const cmp=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d}return 0};
+const handName=({cat,o,top})=>[()=>['Carta alta','Tu carta más alta es '+(o[0]===14?'el as':'el '+RK(o[0]))],()=>['Par','De '+PL[o[0]]],()=>['Doble par','De '+PL[o[0]]+' y '+PL[o[1]]],()=>['Trío','De '+PL[o[0]]],()=>['Escalera','Hasta el '+AL(top)],()=>['Color','Con el '+AL(o[0])+' como carta más alta'],()=>['Full','Trío de '+PL[o[0]]+' y par de '+PL[o[1]]],()=>['Póker','De '+PL[o[0]]],()=>top===14?['Escalera real','¡La mejor jugada que existe!']:['Escalera de color','Hasta el '+AL(top)]][cat]();
+/*EVEND*/
+const SU=['♠','♥','♦','♣'].map(x=>x+'\uFE0E'),SN=['picas','corazones','diamantes','tréboles'];let cards=Array(7).fill(null),slot=0,suit=0;
+function drawSim(){
+  const have=cards.filter(Boolean),b=have.length>1?best(have):null,mine=cards.slice(0,2).filter(Boolean).length;
+  $('res').innerHTML=!b?'<b>Poné tus dos cartas</b><p class="lbl">Después sumá las de la mesa a medida que salen.</p>':(([n,d])=>`<h2>${n}</h2><p>${d}${mine<2?'. Faltan cartas tuyas.':mine===2&&have.length===7?'. Es tu jugada final.':mine===2&&b.use.every(x=>cards.indexOf(x)>1)?'. Está toda en la mesa: la tienen todos.':''}</p>`)(handName(b));
+  const one=i=>{const c=cards[i];return `<button type="button" data-i="${i}" class="${c?'full '+(c[1]%3?'red ':'')+(b&&!b.use.includes(c)?'dim ':''):''}${i===slot?'on':''}" aria-label="${c?RK(c[0])+' de '+SN[c[1]]+', tocá para sacarla':(i<2?'Carta tuya ':'Carta de la mesa ')+(i<2?i+1:i-1)+', vacía'}">${c?RK(c[0])+'\n'+SU[c[1]]:''}</button>`};
+  $('s0').innerHTML=[0,1].map(one).join('');$('s1').innerHTML=[2,3,4,5,6].map(one).join('');
+  $('suits').innerHTML=SU.map((x,i)=>`<button type="button" data-s="${i}" class="${i%3?'red':''}" aria-label="${SN[i]}" aria-pressed="${i===suit}">${x}</button>`).join('');
+  $('ranks').innerHTML=[14,13,12,11,10,9,8,7,6,5,4,3,2].map(v=>`<button type="button" data-v="${v}" ${slot<0||cards.some(c=>c&&c[0]===v&&c[1]===suit)?'disabled':''}>${RK(v)}</button>`).join('')}
+const simView=on=>{$('sim').hidden=!on;$('guia').hidden=on;$('ht').textContent=on?'¿Qué jugada tengo?':'Jugadas del póker';$('simgo').textContent=on?'Ver la lista de jugadas':'¿Qué jugada tengo?';$('simgo').classList.toggle('go',!on);if(on)drawSim();$('dlgh').scrollTop=0};
+$('simgo').onclick=()=>simView($('sim').hidden);
+$('sim').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{i,s,v}=b.dataset;
+  if(b.id==='simx'){cards.fill(null);slot=0}else if(i!==undefined){slot=+i;cards[slot]=null}else if(s!==undefined)suit=+s;else if(v){cards[slot]=[+v,suit];slot=cards.indexOf(null)}
+  drawSim();if(s!==undefined)$('suits').children[s].focus()};
 
 /* sesión */
 $('flog').onsubmit=async e=>{e.preventDefault();const b=$('flog').querySelector('button');b.disabled=true;
