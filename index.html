@@ -27,6 +27,12 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 #setup{max-width:560px;margin:auto}
 .hero{display:flex;justify-content:center;align-items:flex-end;gap:10px;height:170px;margin:0 -16px;background:radial-gradient(ellipse 75% 60% at 50% 100%,var(--felt),transparent)}
 #login,#wait{max-width:460px;margin:auto}
+#home{display:grid;gap:28px}@media(min-width:760px){#home{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#home>header,#acc{grid-column:1/-1}}
+#rooms{display:grid;gap:10px}#rooms button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left;background:var(--felt2);padding:14px 16px;border-radius:16px;font-weight:400}
+#rooms b{font:400 20px/1.15 "Alfa Slab One",serif;overflow-wrap:anywhere}#rooms small{grid-column:1;font-size:14px;color:var(--soft)}#rooms em{grid-row:1/3;grid-column:2;font-style:normal;font-weight:800;color:var(--sun)}
+#olds details{border-bottom:1px solid #ffffff2a}#olds summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:10px 0;list-style:none}#olds summary::-webkit-details-marker{display:none}
+#olds summary .num{font-size:22px;grid-row:1/3;grid-column:2}#olds small{font-size:14px;font-weight:400;color:var(--soft)}
+#bar{display:flex;gap:8px;align-items:center;margin-bottom:12px}#bar b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}#bar button{min-height:44px;padding:6px 14px}
 /* fichas */
 .chip{--c:#d8304a;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;font:400 14px "Alfa Slab One",serif;
 background:radial-gradient(circle,var(--c) 0 54%,#fff 55% 59%,transparent 60%),repeating-conic-gradient(from -15deg,#fff 0 30deg,var(--c) 30deg 60deg);box-shadow:0 4px 0 #0005,inset 0 0 0 2px #0003}
@@ -70,22 +76,30 @@ dialog{border:0;border-radius:20px;background:var(--felt2);color:var(--ink);padd
 #res{background:var(--dark);border-radius:12px;padding:12px 14px;min-height:76px}#sim{margin-top:10px;gap:12px}
 #toast{position:fixed;left:50%;bottom:20px;translate:-50%;width:max-content;max-width:90vw;background:#fff;color:#32061a;border-radius:12px;padding:10px 16px;font-weight:600;z-index:9}
 </style></head><body><main>
-<p id="msg" class="note" role="status">Conectando con la mesa…</p>
+<p id="msg" class="note" role="status">Conectando…</p>
 
 <section id="login" class="stack" hidden>
   <div class="hero" id="hero" aria-hidden="true"></div>
   <h1>Fichero de póker</h1>
-  <form id="flog" class="stack"><label for="us">Usuario<input id="us" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
-  <label for="pw">Contraseña<input id="pw" type="password" autocomplete="current-password" required></label>
-  <button class="go">Entrar</button></form>
+  <form id="flog" class="stack"><label for="us">Usuario<input id="us" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="14" required></label>
+  <label for="pw">Contraseña<input id="pw" type="password" autocomplete="current-password" maxlength="72" required></label>
+  <p id="rule" class="lbl" hidden>El usuario, de 3 a 14 letras o números, sin espacios ni acentos: es el nombre que ven los demás. La contraseña, de 6 letras o más. Anotala, porque no se puede recuperar por mail.</p>
+  <button id="lgo" class="go">Entrar</button><button type="button" id="lmode" class="link">No tengo usuario, crear uno</button></form>
 </section>
-<section id="wait" class="stack" hidden><h1>Ya estás en la mesa</h1><p>Falta que Nico reparta las fichas. Esta pantalla cambia sola.</p></section>
-
+<section id="home" hidden>
+  <header style="margin:0"><h1 id="hi" style="font-size:28px"></h1><button id="mk" class="go">Crear sala</button></header>
+  <div class="stack"><h2>Salas</h2><div id="rooms"></div></div>
+  <div class="stack"><div><h2>Tus partidas</h2><p id="sum" class="lbl"></p></div><div id="olds"></div></div>
+  <p id="acc" class="row" style="justify-content:center"><button id="chg" class="link">Cambiar contraseña</button><button id="out" class="link">Cerrar sesión</button></p>
+</section>
+<div id="bar" hidden><button id="back">← Salas</button><b id="rn"></b><button id="lnk">Copiar link</button></div>
+<section id="wait" class="stack" hidden><h1>Ya estás en la sala</h1><p id="wtxt"></p><div><h2>En la sala</h2><p id="wppl"></p></div></section>
 <section id="setup" class="stack" hidden>
-  <div><h1>¿Quiénes juegan?</h1><p class="lbl">Tocalos en el orden en que están sentados, en sentido horario. El primero reparte.</p></div>
+  <div><h1>¿Quiénes juegan?</h1><p class="lbl">Tocalos en el orden en que están sentados, en sentido horario. El primero reparte. Los demás aparecen acá cuando entran a la sala: pasales el link.</p></div>
   <div id="names" class="opt"></div>
   <div class="grid3"><label for="ini">Fichas c/u<input id="ini" type="number" inputmode="numeric" min="1" value="1000"></label><label for="sb">Ciega chica<input id="sb" type="number" inputmode="numeric" min="0" value="5"></label><label for="bb">Ciega grande<input id="bb" type="number" inputmode="numeric" min="1" value="10"></label></div>
   <button id="start" class="go">Repartir las fichas</button>
+  <button id="shut" class="link">Cerrar la sala</button>
 </section>
 
 <section id="game" hidden>
@@ -95,7 +109,6 @@ dialog{border:0;border-radius:20px;background:var(--felt2);color:var(--ink);padd
   <details><summary>Jugadas de esta mano</summary><ol id="log"></ol></details>
   <button id="reset" class="link">Guardar y terminar la partida</button></div>
 </section>
-<p id="acc" class="row" style="justify-content:center;margin:24px 0 0" hidden><button id="old" class="link">Partidas guardadas</button><button id="chg" class="link">Cambiar contraseña</button><button id="out" class="link">Cerrar sesión</button></p>
 
 <dialog id="dlg"><form id="fdlg" class="stack"><h2 id="dt"></h2>
   <label for="amt">Cantidad de fichas<input id="amt" type="number" inputmode="numeric" min="0"></label>
@@ -103,7 +116,7 @@ dialog{border:0;border-radius:20px;background:var(--felt2);color:var(--ink);padd
 <dialog id="dlgn"><div class="stack"><h2>Se suma alguien</h2><div id="nn" class="opt"></div><button type="button" id="nx" class="link">Cerrar</button></div></dialog>
 <dialog id="dlgp"><form id="fp" class="stack"><h2>Cambiar contraseña</h2><label for="p1">Actual<input id="p1" type="password" autocomplete="current-password" required></label><label for="p2">Nueva, de 6 letras o más<input id="p2" type="password" autocomplete="new-password" minlength="6" maxlength="72" required></label><button class="go">Guardar</button><button type="button" id="px" class="link">Cerrar</button></form></dialog>
 <dialog id="dlgb"><form id="fb" class="stack"><h2>Cambiar ciegas</h2><div class="row"><label class="x" for="b1">Chica<input id="b1" type="number" inputmode="numeric" min="0"></label><label class="x" for="b2">Grande<input id="b2" type="number" inputmode="numeric" min="1"></label></div><button class="go">Guardar</button><button type="button" id="bx" class="link">Cerrar</button></form></dialog>
-<dialog id="dlgo"><div class="stack"><h2>Partidas guardadas</h2><div id="olds" class="stack"></div><button type="button" id="ox" class="link">Cerrar</button></div></dialog>
+<dialog id="dlgo"><form id="fmk" class="stack"><h2>Crear sala</h2><label for="mn">Nombre de la sala<input id="mn" maxlength="30" autocomplete="off" placeholder="Póker del viernes" required></label><p class="lbl">Vos la administrás: repartís las fichas, hacés las recargas y cambiás las ciegas.</p><button class="go">Crear</button><button type="button" id="ox" class="link">Cerrar</button></form></dialog>
 <button id="help" aria-label="Ver las jugadas del póker">?</button>
 <dialog id="dlgh" aria-labelledby="ht"><div class="top"><h2 id="ht">Jugadas del póker</h2><button type="button" id="hx">Cerrar</button></div><button type="button" id="simgo" class="go" style="width:100%;margin:10px 0">¿Qué jugada tengo?</button>
 <div id="guia"><p class="lbl">De la que más vale a la que menos. Armás la mejor de cinco cartas entre las dos tuyas y las cinco de la mesa.</p><img src="jugadas.png" width="1080" height="4164" alt="Jugadas del póker, de la que más vale a la que menos: escalera real, escalera de color, póker, full, color, escalera, trío, doble par, par y carta alta, cada una con cinco cartas de ejemplo."></div>
@@ -112,7 +125,7 @@ dialog{border:0;border-radius:20px;background:var(--felt2);color:var(--ink);padd
 <div class="stack" style="gap:8px"><p class="lbl">Elegí el palo y después el número. Para cambiar una carta, tocala.</p><div id="suits"></div><div id="ranks"></div></div>
 <button type="button" id="simx">Borrar todo</button><p class="lbl">Lo que cargás acá lo ves solo vos. No cambia nada de la partida.</p></div></dialog>
 <p id="toast" role="status" hidden></p>
-</main><script>{
+</main><script src="supabase.js"></script><script>{
 /*ENGINE*/
 const STREET=['Preflop','Flop','Turn','River','Mostrar cartas'];
 const after=(P,id,ok)=>{const i=P.findIndex(p=>p.id===id);for(let j=1;j<=P.length;j++){const p=P[(i+j+P.length)%P.length];if(ok(p))return p}return null};
@@ -178,28 +191,41 @@ const piles=x=>{const o=[];for(const[d,c]of DEN){let n=Math.floor(x/d);x-=n*d;if
 $('hero').innerHTML=[[3,4],[5,9],[2,6],[4,3]].map(([d,n])=>pile(DEN[d][1],n)).join('');
 
 const API='https://yywzgdunfilhfuvjqtdq.supabase.co',KEY='sb_publishable_CDNyVcE858-g17QYc8rCXw_CDQG7gF5';
-let mesa=null,acts=[],st=null,tok=ls.get('token'),me=null,adm=false,users=[],ver=0,proxy=false,put=0,sel=[],busy=false,ready=false,tt,lastK='',lastTurn=null,loop=0;
+let mesa=null,acts=[],st=null,on=false,room=null,home=null,sala=null,gen=0,me=null,adm=false,users=[],ver=0,proxy=false,put=0,sel=[],busy=false,ready=false,tt,lastK='',lastTurn=null,loop=0;
 const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)};
 const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
-const ERR={tarde:'Alguien jugó justo antes. Fijate cómo quedó la mesa.',permiso:'Eso solo lo puede hacer Nico.',mal:'Esa jugada no es válida.',clave:'Usuario o contraseña incorrectos.',espera:'Muchos intentos. Esperá 3 minutos.',corta:'La contraseña nueva tiene que tener 6 letras o más.'};
+const ERR={tarde:'Alguien jugó justo antes. Fijate cómo quedó la mesa.',permiso:'Eso solo lo puede hacer quien creó la sala, o quien está jugando.',nosala:'Esa sala ya no existe.',llena:'La sala está llena.',muchas:'Ya tenés 5 salas abiertas. Cerrá alguna.',nombre:'Ponele un nombre a la sala.',usuario:'El usuario tiene que tener de 3 a 14 letras o números, sin espacios ni acentos.',existe:'Ese usuario ya existe. Elegí otro.',debil:'Esa contraseña es muy fácil. Probá con otra.',falla:'No se pudo crear el usuario. Probá de nuevo.',mal:'Esa jugada no es válida.',clave:'Usuario o contraseña incorrectos.',espera:'Muchos intentos seguidos. Esperá un rato y probá de nuevo.',corta:'La contraseña nueva tiene que tener 6 letras o más.'};
+const sb=supabase.createClient(API,KEY,{auth:{storageKey:'fichero-sesion',detectSessionInUrl:false}});
+const mail=u=>u.trim().toLowerCase()+'@fichero.invalid';
 async function rpc(fn,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
-  try{const q=await fetch(API+'/rest/v1/rpc/'+fn,{method:'POST',signal:c.signal,cache:'no-store',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
-    if(!q.ok)throw Error('http '+q.status);const x=await q.text(),j=x?JSON.parse(x):null;
-    if(j?.error==='sesion'&&tok){exit();toast('Volvé a entrar con tu usuario.')}return j}finally{clearTimeout(t)}}
-function exit(){tok=null;ls.set('token',null);mesa=null;acts=[];ver=0;me=null;ready=false;say('');render()}
+  try{const{data,error}=await sb.rpc(fn,body).abortSignal(c.signal);
+    if(data?.error==='sesion'||(error&&['42501','PGRST301','PGRST303'].includes(error.code))){if(on){exit();sb.auth.signOut({scope:'local'});toast('Volvé a entrar con tu usuario.')}return{error:'sesion'}}
+    if(error)throw error;return data}finally{clearTimeout(t)}}
+const wipe=()=>{gen++;mesa=null;acts=[];users=[];sala=null;ver=0;adm=false;ready=false;put=0;sel=[];proxy=false};
+function exit(){on=false;home=null;me=null;wipe();say('');render()}
 let pulling=null;
-const pull=()=>pulling||(pulling=(async()=>{const t=tok;try{const j=await rpc('estado',{token:t,v:ver});if(t!==tok||!j||j.error)return;say('');
-    if('usuarios'in j){ver=j.v;mesa=j.mesa;acts=j.acts;users=j.usuarios;me=j.yo.id;adm=j.yo.admin;ready=true;render()}}
-  catch{if(t===tok)say(navigator.onLine===false?'Sin internet. Reintentando…':'No llego a la mesa. Reintentando…')}finally{pulling=null}})());
-const tick=async()=>{clearTimeout(loop);if(tok&&!document.hidden)await pull();clearTimeout(loop);loop=setTimeout(tick,1300)};
+const pull=()=>pulling||(pulling=(async()=>{const g=gen,R=room;try{
+    const j=R?await rpc('sala_estado',{sala:R,v:ver}):await rpc('inicio');if(g!==gen||!on||!j||j.error==='sesion')return;say('');
+    if(j.error){toast(ERR[j.error]);location.hash='';return}
+    if(!R){const s=JSON.stringify(j);if(s!==home?.s){home={...j,s};me=j.yo.id;render()}}
+    else if('usuarios'in j){ver=j.v;mesa=j.mesa;acts=j.acts;users=j.usuarios;sala=j.sala;me=j.yo.id;adm=j.yo.admin;ready=true;render()}}
+  catch{if(g===gen&&on)say(navigator.onLine===false?'Sin internet. Reintentando…':'No llego al servidor. Reintentando…')}finally{pulling=null}})());
+const tick=async()=>{clearTimeout(loop);if(on&&!document.hidden)await pull();clearTimeout(loop);loop=setTimeout(tick,room?1300:4000)};
+/* la sala va en el link: #sala-xxxxxxxxxx */
+async function go(){const m=location.hash.match(/^#sala-([0-9a-f]{10})$/);room=m?m[1]:null;wipe();for(const d of document.querySelectorAll('dialog[open]'))d.close();render();scrollTo(0,0);if(!on)return;
+  const g=gen;await pulling;if(g!==gen)return;
+  if(room){say('Entrando a la sala…');for(;;){try{const j=await rpc('sala_entrar',{sala:room});if(g!==gen||j.error==='sesion')return;if(j.error){say('');toast(ERR[j.error]);location.hash='';return}break}catch{if(g!==gen)return;say('No llego al servidor. Reintentando…');await new Promise(r=>setTimeout(r,2000));if(g!==gen)return}}}
+  else past();
+  tick()}
+addEventListener('hashchange',go);
 async function run(fn){if(busy)return;busy=true;render();let ok=false;
   try{const j=await fn();if(j?.error&&j.error!=='sesion')toast(ERR[j.error]||'No se pudo.');else ok=true}catch{toast('No sé si se guardó: falló la conexión. Mirá la mesa antes de repetir.')}
-  if(tok){await pulling;await pull()}busy=false;render();return ok}
-const act=a=>{const h=mesa.hand,k=st.k;return run(()=>rpc('jugar',{token:tok,hand:h,a:{...a,k}}))};
+  if(on){await pulling;await pull()}busy=false;render();return ok}
+const act=a=>{const h=mesa.hand,k=st.k;return run(()=>rpc('sala_jugar',{sala:room,hand:h,a:{...a,k}}))};
 const base=(s,dealer)=>({sb:s.sb,bb:s.bb,ini:s.ini,dealer,players:s.P.map(({id,name,stack,buy,out})=>({id,name,stack,buy,out:!!out}))});
 const deal=()=>{if(!st.done)return;const d=mesa.n?after(st.P,st.dealer,p=>!p.out&&p.stack>0).id:st.P.find(p=>!p.out&&p.stack>0).id,{prev,...cur}=mesa,v=ver;
-  run(()=>rpc('mano',{token:tok,v,doc:{hand:uid(),n:mesa.n+1,live:true,base:base(st,d),prev:cur}}))};
-const undo=()=>{const v=ver;run(()=>rpc('deshacer',{token:tok,v}))};
+  run(()=>rpc('sala_mano',{sala:room,v,doc:{hand:uid(),n:mesa.n+1,live:true,base:base(st,d),prev:cur}}))};
+const undo=()=>{const v=ver;run(()=>rpc('sala_deshacer',{sala:room,v}))};
 
 /* inicio */
 let draft=ls.get('orden')||[];
@@ -208,12 +234,13 @@ $('names').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b
 const int=(i,m)=>Math.max(m,Math.floor(+$(i).value||0));
 $('start').onclick=()=>{const ini=int('ini',1),bb=int('bb',1),sb=Math.min(int('sb',0),bb),v=ver;
   const players=draft.map(id=>({id,name:users.find(u=>u.id===id).name,stack:ini,buy:ini,out:false}));
-  run(()=>rpc('mano',{token:tok,v,doc:{hand:uid(),n:0,live:false,base:{sb,bb,ini,dealer:players[0].id,players}}}))};
+  run(()=>rpc('sala_mano',{sala:room,v,doc:{hand:uid(),n:0,live:false,base:{sb,bb,ini,dealer:players[0].id,players}}}))};
 
 /* mesa */
 function render(){
-  $('login').hidden=!!tok;$('acc').hidden=!tok||!ready;$('setup').hidden=!tok||!ready||!!mesa||!adm;$('wait').hidden=!tok||!ready||!!mesa||adm;$('game').hidden=!tok||!mesa;
-  if(!tok||!mesa){document.title='Fichero de póker';if(tok&&ready&&adm)drawNames();return}
+  $('login').hidden=on;$('home').hidden=!on||!!room||!home;$('bar').hidden=!on||!room;$('setup').hidden=!on||!ready||!!mesa||!adm;$('wait').hidden=!on||!ready||!!mesa||adm;$('game').hidden=!on||!mesa;
+  $('rn').textContent=sala?.nombre||'';if(on&&!room&&home)drawHome();
+  if(!on||!mesa){document.title='Fichero de póker';if(on&&ready){if(adm)drawNames();$('wtxt').textContent='Falta que '+sala.dueno+' reparta las fichas. Esta pantalla cambia sola.';$('wppl').textContent=users.map(u=>u.name).join(', ')}return}
   st=play(mesa,acts.map(a=>a.t==='add'?{...a,id:a.pid}:a));const P=st.P,N=P.length;
   const kk=mesa.hand+'/'+st.k+'/'+st.done;if(kk!==lastK){lastK=kk;put=0;sel=[];proxy=false}
   const tk=st.turn===me?kk:null;if(tk&&tk!==lastTurn)try{navigator.vibrate?.(200)}catch{}lastTurn=tk;
@@ -275,7 +302,7 @@ for(const[b,d]of[['dx','dlg'],['nx','dlgn'],['bx','dlgb'],['px','dlgp'],['hx','d
 $('undo').onclick=undo;
 $('help').onclick=()=>$('dlgh').showModal();$('dlgh').onclick=e=>{if(e.target===$('dlgh'))$('dlgh').close()};
 let arm=0;$('reset').onclick=()=>{if(Date.now()-arm>4000){arm=Date.now();$('reset').textContent='Tocá de nuevo para guardarla y terminar';setTimeout(()=>$('reset').textContent='Guardar y terminar la partida',4000);return}
-  arm=0;const v=ver;draft=st.P.map(p=>p.id);ls.set('orden',draft);run(()=>rpc('mano',{token:tok,v,doc:null}))};
+  arm=0;const v=ver;draft=st.P.map(p=>p.id);ls.set('orden',draft);run(()=>rpc('sala_mano',{sala:room,v,doc:null}))};
 
 /* simulador: carta = [valor 2-14, palo 0-3] */
 /*EV*/
@@ -306,18 +333,44 @@ $('sim').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{i,s,v
   drawSim();if(s!==undefined)$('suits').children[s].focus()};
 
 /* sesión */
-$('flog').onsubmit=async e=>{e.preventDefault();const b=$('flog').querySelector('button');b.disabled=true;
-  try{const j=await rpc('entrar',{usuario:$('us').value,clave:$('pw').value.trim()});if(j.error)toast(ERR[j.error]);else{tok=j.token;ls.set('token',tok);$('pw').value='';say('Entrando a la mesa…');render();await pull()}}catch{toast('Sin conexión. Probá de nuevo.')}b.disabled=false};
-$('out').onclick=()=>{const t=tok;exit();rpc('salir',{token:t}).catch(()=>{})};
-$('old').onclick=async()=>{$('olds').textContent='Cargando…';$('dlgo').showModal();
-  try{const j=await rpc('partidas',{token:tok});if(j.error)return $('dlgo').close();
-    $('olds').innerHTML=j.partidas.map(g=>{const s=play(g.doc,g.acts.map(a=>a.t==='add'?{...a,id:a.pid}:a));
-      const P=s.P.map(p=>({...p,fin:p.stack+(s.done?0:p.tot)})).sort((a,b)=>(b.fin-b.buy)-(a.fin-a.buy));
-      return `<div><b>${esc(new Date(g.fecha).toLocaleString('es-AR',{dateStyle:'long',timeStyle:'short'}))}</b><p class="lbl">${s.n} ${s.n===1?'mano':'manos'} · ${f(P.reduce((t,p)=>t+p.buy,0))} fichas puestas</p>${P.map(p=>{const d=p.fin-p.buy;return `<div class="pl" style="padding:8px 0"><span>${esc(p.name)}<br><small class="lbl">Puso ${f(p.buy)}, terminó con ${f(p.fin)}</small></span><b style="grid-column:2/-1">${d>0?'+':d<0?'−':''}${f(Math.abs(d))}</b></div>`}).join('')}</div>`}).join('')||'<p>Todavía no hay ninguna. Cuando Nico termina una partida, queda guardada acá.</p>'}
-  catch{$('olds').textContent='Sin conexión. Cerrá y probá de nuevo.'}};
+let nuevo=false;
+const mode=n=>{nuevo=n;$('rule').hidden=!n;$('lgo').textContent=n?'Crear usuario':'Entrar';$('lmode').textContent=n?'Ya tengo usuario, entrar':'No tengo usuario, crear uno';$('pw').autocomplete=n?'new-password':'current-password'};
+$('lmode').onclick=()=>mode(!nuevo);
+$('flog').onsubmit=async e=>{e.preventDefault();const b=$('lgo'),u=$('us').value.trim(),p=$('pw').value.trim();b.disabled=true;
+  try{if(nuevo){if(!/^[A-Za-z0-9_]{3,14}$/.test(u))return toast(ERR.usuario);if(p.length<6)return toast('La contraseña tiene que tener 6 letras o más.');
+      const q=await fetch(API+'/functions/v1/registro',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({usuario:u,clave:p})}),j=await q.json();if(!q.ok||j.error)return toast(ERR[j.error]||ERR.falla)}
+    const{error}=await sb.auth.signInWithPassword({email:mail(u),password:p});
+    if(error)return toast(error.status===429?ERR.espera:error.status===400?ERR.clave:'Sin conexión. Probá de nuevo.');
+    $('pw').value='';mode(false);on=true;say('Entrando…');go()}
+  catch{toast('Sin conexión. Probá de nuevo.')}finally{b.disabled=false}};
+$('out').onclick=()=>{exit();sb.auth.signOut({scope:'local'}).catch(()=>{})};
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&on)exit()});
+
+/* salas e historial */
+function drawHome(){$('hi').textContent='Hola, '+home.yo.name;
+  const h=home.salas.map(s=>`<button data-r="${esc(s.id)}"><b>${esc(s.nombre)}</b><small>${s.mia?'La creaste vos':'La creó '+esc(s.dueno)} · ${s.mano?'Mano '+s.mano:'Esperando para empezar'}<br>${esc((s.gente||[]).join(', '))}</small><em>${s.adentro?'Volver':'Entrar'}</em></button>`).join('')||'<p>No hay salas abiertas. Creá una y pasales el link a tus amigos.</p>';
+  if(h!==drawHome.h){drawHome.h=h;$('rooms').innerHTML=h}}
+$('rooms').onclick=e=>{const b=e.target.closest('[data-r]');if(b)location.hash='sala-'+b.dataset.r};
+const sg=d=>(d>0?'+':d<0?'−':'')+f(Math.abs(d));
+async function past(){const g=gen;$('sum').textContent='Cargando…';$('olds').textContent='';
+  try{const j=await rpc('historial');if(g!==gen||j.error)return;let tot=0;const yo=j.yo;
+    const L=j.partidas.map(x=>{try{const s=play(x.doc,x.acts.map(a=>a.t==='add'?{...a,id:a.pid}:a));
+      const P=s.P.map(p=>({...p,fin:p.stack+(s.done?0:p.tot)})).map(p=>({...p,d:p.fin-p.buy})).sort((a,b)=>b.d-a.d),mi=P.find(p=>p.id===yo);tot+=mi.d;
+      return `<details><summary><span>${esc(x.sala)}</span><small>${esc(new Date(x.fecha).toLocaleDateString('es-AR',{dateStyle:'long'}))} · ${f(s.n)} ${s.n===1?'mano':'manos'}</small><span class="num">${sg(mi.d)}</span></summary>${P.map(p=>`<div class="pl" style="padding:8px 0"><span>${esc(p.name)}<br><small>Puso ${f(p.buy)}, terminó con ${f(p.fin)}</small></span><b style="grid-column:2/-1">${sg(p.d)}</b></div>`).join('')}</details>`}catch{return''}}).filter(Boolean);
+    $('olds').innerHTML=L.join('');$('sum').textContent=L.length?`${L.length} ${L.length===1?'partida':'partidas'}, ${sg(tot)} fichas en total. Tocá una para ver a todos.`:'Todavía no terminaste ninguna partida.'}
+  catch{if(g===gen)$('sum').textContent='No pude cargar tus partidas. Recargá la página.'}}
+$('mk').onclick=()=>$('dlgo').showModal();
+$('fmk').onsubmit=async e=>{e.preventDefault();const b=$('fmk').querySelector('.go');b.disabled=true;try{const j=await rpc('sala_crear',{nombre:$('mn').value});if(j.error)toast(ERR[j.error]||'No se pudo.');else{$('mn').value='';$('dlgo').close();location.hash='sala-'+j.id}}catch{toast('Sin conexión. Fijate si la sala se creó antes de repetir.')}b.disabled=false};
+$('back').onclick=()=>location.hash='';
+$('lnk').onclick=()=>navigator.clipboard.writeText(location.href).then(()=>toast('Link copiado. Pasáselo a tus amigos.'),()=>toast(location.href));
+let arm2=0;$('shut').onclick=async()=>{if(Date.now()-arm2>4000){arm2=Date.now();$('shut').textContent='Tocá de nuevo para cerrarla';setTimeout(()=>$('shut').textContent='Cerrar la sala',4000);return}
+  arm2=0;try{const j=await rpc('sala_cerrar',{sala:room});if(j.error)toast(ERR[j.error]);else{toast('Sala cerrada.');location.hash=''}}catch{toast('Sin conexión. Probá de nuevo.')}};
 $('chg').onclick=()=>$('dlgp').showModal();
-$('fp').onsubmit=e=>{e.preventDefault();rpc('cambiar_clave',{token:tok,vieja:$('p1').value,nueva:$('p2').value.trim()}).then(j=>{if(j.error)return toast(j.error==='clave'?'La contraseña actual no es esa.':ERR[j.error]);$('fp').reset();$('dlgp').close();toast('Contraseña cambiada.')}).catch(()=>toast('Sin conexión. Probá de nuevo.'))};
+$('fp').onsubmit=async e=>{e.preventDefault();const p=$('p2').value.trim();if(p.length<6)return toast(ERR.corta);
+  try{let q=await sb.auth.signInWithPassword({email:mail(me),password:$('p1').value.trim()});if(q.error)return toast(q.error.status===400?'La contraseña actual no es esa.':q.error.status===429?ERR.espera:'Sin conexión. Probá de nuevo.');
+    q=await sb.auth.updateUser({password:p});if(q.error&&q.error.code!=='same_password')return toast(q.error.code==='weak_password'?ERR.debil:'No se pudo cambiar. Probá de nuevo.');$('fp').reset();$('dlgp').close();toast('Contraseña cambiada.')}catch{toast('Sin conexión. Probá de nuevo.')}};
 const awake=()=>{if(!document.hidden)navigator.wakeLock?.request('screen').catch(()=>{})};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();tick()}});document.addEventListener('click',awake,{once:true});
-if(!tok)say('');render();tick();
+ls.set('token',null);
+sb.auth.getSession().then(({data})=>{on=!!data.session;if(!on)say('');go()},()=>{say('');go()});
 }</script></body></html>
