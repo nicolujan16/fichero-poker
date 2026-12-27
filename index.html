@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<title>Fichero de póker</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4d0c20">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#4d0c20;--felt:#94213f;--felt2:#7a1733;--dark:#32061a;--ink:#fff6ee;--soft:#f0c3c4;--sun:#ffd447}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:16px 16px 48px}
+h1,h2,.num{font-family:"Alfa Slab One",Rockwell,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:22px}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:46px;padding:8px 16px;border:0;border-radius:12px;background:#ffffff22;font-weight:800;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--sun);color:#32061a}button.link{background:none;text-decoration:underline;padding-inline:8px;font-weight:600}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input,select{width:100%;min-height:46px;padding:8px 12px;border:2px solid #ffffff40;border-radius:12px;background:var(--dark);font-size:16px}
+label{display:grid;gap:4px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>.x{flex:1}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.stack{display:grid;gap:16px}
+.note{background:var(--dark);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+/* inicio */
+#setup{max-width:560px;margin:auto}
+.hero{display:flex;justify-content:center;align-items:flex-end;gap:10px;height:170px;margin:0 -16px;background:radial-gradient(ellipse 75% 60% at 50% 100%,var(--felt),transparent)}
+#login,#wait{max-width:460px;margin:auto}
+/* fichas */
+.chip{--c:#d8304a;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;font:400 14px "Alfa Slab One",serif;
+background:radial-gradient(circle,var(--c) 0 54%,#fff 55% 59%,transparent 60%),repeating-conic-gradient(from -15deg,#fff 0 30deg,var(--c) 30deg 60deg);box-shadow:0 4px 0 #0005,inset 0 0 0 2px #0003}
+.chip:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
+.pile{display:flex;flex-direction:column-reverse;align-items:center}
+.pile i{display:block;width:46px;height:11px;margin-top:-1px;border-radius:5px;background:repeating-linear-gradient(90deg,var(--c) 0 9px,#fff 9px 14px);box-shadow:inset 0 -3px #0004,0 1px #0006}
+.pile b{font-size:13px;order:-1;margin-top:3px}
+.piles{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;min-height:56px}
+.hero .pile i{width:62px;height:15px}.hero{gap:14px}
+/* mesa */
+#game{display:grid;gap:16px}
+@media(min-width:760px){#game{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}#game header,#who{grid-column:1/-1;margin:0}}
+#table{position:relative;height:470px;max-width:520px;width:100%;margin:auto}
+#table::before{content:"";position:absolute;inset:26px 34px;border-radius:200px;background:radial-gradient(ellipse at 50% 30%,var(--felt),var(--felt2));border:12px solid var(--dark);box-shadow:0 12px 0 #0004}
+.seat{position:absolute;transform:translate(-50%,-50%);width:84px;padding:5px 4px;border-radius:12px;background:var(--dark);text-align:center;font-size:13px;line-height:1.25;box-shadow:0 3px 0 #0005}
+.seat span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.seat .num{font-size:16px}.seat small{font-size:13px;color:var(--sun)}
+.seat.turn{background:var(--sun);color:#32061a}.seat.turn small{color:inherit}
+.seat.off{opacity:.5}
+.seat em{position:absolute;top:-9px;right:-7px;width:23px;height:23px;border-radius:50%;background:#fff;color:#32061a;font:800 13px/23px Figtree,sans-serif}
+#mid{position:absolute;inset:0;margin:auto;width:52%;height:max-content;text-align:center;display:grid;gap:3px;justify-items:center}
+#mid .num{font-size:40px}#mid p{font-size:15px}
+#who{display:flex;gap:6px;overflow-x:auto;align-items:center;padding:4px}
+#who button{flex:none;min-height:44px;padding:4px 14px}#who [aria-pressed=true]{background:#fff;color:#32061a}
+#panel{background:var(--felt2);border-radius:20px;padding:16px;display:grid;gap:14px}
+#panel .big{font-size:44px}.lbl{color:var(--soft);font-size:15px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.acts .wide{grid-column:1/-1;min-height:56px}
+.presets{gap:6px}.presets button{flex:1 0 auto;padding:6px;min-height:44px;font-size:14px}
+.opt{display:flex;flex-wrap:wrap;gap:8px}.opt [aria-pressed=true]{background:var(--sun);color:#32061a}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid #ffffff2a}
+.pl button{min-height:44px;padding:4px 12px}.pl span{overflow:hidden;text-overflow:ellipsis}
+details li{font-size:14px}summary{min-height:44px;padding-top:10px;cursor:pointer;font-weight:600}
+dialog{border:0;border-radius:20px;background:var(--felt2);color:var(--ink);padding:20px;width:min(400px,calc(100vw - 32px))}dialog::backdrop{background:#000a}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50%;width:max-content;max-width:90vw;background:#fff;color:#32061a;border-radius:12px;padding:10px 16px;font-weight:600;z-index:9}
+</style></head><body><main>
+<p id="msg" class="note" role="status">Conectando con la mesa…</p>
+
+<section id="login" class="stack" hidden>
+  <div class="hero" id="hero" aria-hidden="true"></div>
+  <h1>Fichero de póker</h1>
+  <form id="flog" class="stack"><label for="us">Usuario<input id="us" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+  <label for="pw">Contraseña<input id="pw" type="password" autocomplete="current-password" required></label>
+  <button class="go">Entrar</button></form>
+</section>
+<section id="wait" class="stack" hidden><h1>Ya estás en la mesa</h1><p>Falta que Nico reparta las fichas. Esta pantalla cambia sola.</p></section>
+
+<section id="setup" class="stack" hidden>
+  <div><h1>¿Quiénes juegan?</h1><p class="lbl">Tocalos en el orden en que están sentados, en sentido horario. El primero reparte.</p></div>
+  <div id="names" class="opt"></div>
+  <div class="grid3"><label for="ini">Fichas c/u<input id="ini" type="number" inputmode="numeric" min="1" value="1000"></label><label for="sb">Ciega chica<input id="sb" type="number" inputmode="numeric" min="0" value="5"></label><label for="bb">Ciega grande<input id="bb" type="number" inputmode="numeric" min="1" value="10"></label></div>
+  <button id="start" class="go">Repartir las fichas</button>
+</section>
+
+<section id="game" hidden>
+  <header><h1 id="ttl" style="font-size:26px"></h1><div class="row"><button id="undo">Deshacer</button></div></header>
+  <div id="table"></div>
+  <div class="stack"><div id="panel"></div>
+  <details><summary>Jugadas de esta mano</summary><ol id="log"></ol></details>
+  <button id="reset" class="link">Terminar y empezar otra partida</button></div>
+</section>
+<p id="acc" class="row" style="justify-content:center;margin-top:24px" hidden><button id="chg" class="link">Cambiar contraseña</button><button id="out" class="link">Cerrar sesión</button></p>
+
+<dialog id="dlg"><form id="fdlg" class="stack"><h2 id="dt"></h2>
+  <label for="amt">Cantidad de fichas<input id="amt" type="number" inputmode="numeric" min="0"></label>
+  <button type="button" id="dadd" class="go">Sumar como recompra</button><button type="button" id="dset">Corregir: que tenga esta cantidad</button><button type="button" id="dout"></button><button type="button" id="dx" class="link">Cerrar</button></form></dialog>
+<dialog id="dlgn"><div class="stack"><h2>Se suma alguien</h2><div id="nn" class="opt"></div><button type="button" id="nx" class="link">Cerrar</button></div></dialog>
+<dialog id="dlgp"><form id="fp" class="stack"><h2>Cambiar contraseña</h2><label for="p1">Actual<input id="p1" type="password" autocomplete="current-password" required></label><label for="p2">Nueva, de 6 letras o más<input id="p2" type="password" autocomplete="new-password" minlength="6" maxlength="72" required></label><button class="go">Guardar</button><button type="button" id="px" class="link">Cerrar</button></form></dialog>
+<dialog id="dlgb"><form id="fb" class="stack"><h2>Cambiar ciegas</h2><div class="row"><label class="x" for="b1">Chica<input id="b1" type="number" inputmode="numeric" min="0"></label><label class="x" for="b2">Grande<input id="b2" type="number" inputmode="numeric" min="1"></label></div><button class="go">Guardar</button><button type="button" id="bx" class="link">Cerrar</button></form></dialog>
+<p id="toast" role="status" hidden></p>
+</main><script>{
+/*ENGINE*/
+const STREET=['Preflop','Flop','Turn','River','Mostrar cartas'];
+const after=(P,id,ok)=>{const i=P.findIndex(p=>p.id===id);for(let j=1;j<=P.length;j++){const p=P[(i+j+P.length)%P.length];if(ok(p))return p}return null};
+function pots(P){
+  const live=P.filter(p=>p.in&&!p.fold),lv=[...new Set(live.map(p=>p.tot))].sort((a,b)=>a-b),out=[];let prev=0;
+  lv.forEach((l,i)=>{const top=i===lv.length-1?Infinity:l;
+    const amt=P.reduce((s,p)=>s+Math.max(0,Math.min(p.tot,top)-prev),0);
+    if(amt)out.push({amt,who:live.filter(p=>p.tot>=l).map(p=>p.id)});prev=l});
+  return out}
+function play(mesa,acts){
+  const s={n:mesa.n,sb:mesa.base.sb,bb:mesa.base.bb,ini:mesa.base.ini,dealer:mesa.base.dealer,k:0,street:0,cur:0,min:mesa.base.bb,done:!mesa.live,turn:null,log:[],res:null,
+    P:mesa.base.players.map(p=>({...p,in:false,fold:false,bet:0,tot:0}))};
+  const P=s.P,by=id=>P.find(p=>p.id===id),can=p=>p.in&&!p.fold&&p.stack>0,live=()=>P.filter(p=>p.in&&!p.fold);
+  let pend=new Set();
+  const pay=(p,x)=>{x=Math.min(x,p.stack);p.stack-=x;p.bet+=x;p.tot+=x;return x};
+  const give=ws=>{const r={};pots(P).forEach((pt,i)=>{let w=pt.who.length===1?pt.who:(ws[i]||[]).filter(x=>pt.who.includes(x));if(!w.length)w=pt.who;
+      const each=Math.floor(pt.amt/w.length);let rest=pt.amt-each*w.length;let q=s.dealer;
+      for(let j=0;j<w.length;j++){const p=after(P,q,z=>w.includes(z.id));q=p.id;const g=each+(rest-->0?1:0);p.stack+=g;r[p.id]=(r[p.id]||0)+g}});
+    s.res=Object.entries(r).map(([id,g])=>({id,amt:g,net:g-by(id).tot})).filter(x=>x.net>0||Object.keys(r).length===1);
+    s.done=true;s.turn=null;s.log.push(s.res.map(x=>by(x.id).name+' se lleva '+x.amt).join(' · '));P.forEach(p=>{p.in=false;p.bet=0;p.tot=0})};
+  const settle=from=>{
+    if(live().length===1)return give([]);
+    const able=P.filter(can);
+    if(able.length===1&&able[0].bet>=Math.max(...live().filter(p=>p!==able[0]).map(p=>p.bet)))pend.clear();
+    if(pend.size){s.turn=after(P,from,p=>pend.has(p.id)).id;return}
+    P.forEach(p=>p.bet=0);s.cur=0;s.min=s.bb;
+    if(able.length<2){s.runout=s.street<3;s.street=4;s.turn=null;return}
+    s.street++;if(s.street===4){s.turn=null;return}
+    pend=new Set(able.map(p=>p.id));s.turn=after(P,s.dealer,p=>pend.has(p.id)).id};
+  if(mesa.live){
+    P.forEach(p=>p.in=!p.out&&p.stack>0);
+    const isIn=p=>p.in,two=live().length===2,a=two?by(s.dealer):after(P,s.dealer,isIn),b=after(P,a.id,isIn);
+    pay(a,s.sb);pay(b,s.bb);s.cur=s.bb;s.sbId=a.id;s.bbId=b.id;
+    s.log.push(a.name+' pone ciega '+a.bet,b.name+' pone ciega '+b.bet);
+    pend=new Set(P.filter(can).map(p=>p.id));settle(b.id)}
+  for(const a of acts){const p=by(a.p);
+    if(s.done){
+      if(a.t==='add'&&!by(a.id)&&P.length<10)P.push({id:a.id,name:a.name,stack:s.ini,buy:s.ini,out:false,in:false,fold:false,bet:0,tot:0});
+      else if(a.t==='buy'&&p){p.stack+=a.x;p.buy+=a.x;s.log.push(p.name+' recompra '+a.x)}
+      else if(a.t==='set'&&p){s.log.push('Se corrige a '+p.name+': '+p.stack+' → '+a.x);p.stack=a.x}
+      else if(a.t==='out'&&p)p.out=!!a.x;
+      else if(a.t==='blinds'){s.sb=a.sb;s.bb=a.bb}
+      continue}
+    if(a.k!==s.k)continue;
+    if(a.t==='win'){if(s.street!==4)continue;s.k++;give(a.w);continue}
+    if(!p||p.id!==s.turn)continue;
+    if(a.t==='fold'){p.fold=true;s.log.push(p.name+' se va')}
+    else if(a.t==='call'){const x=pay(p,Math.max(0,s.cur-p.bet));s.log.push(p.name+(x?' paga '+x:' pasa')+(p.stack?'':' (all-in)'))}
+    else if(a.t==='raise'){const to=Math.min(a.x,p.bet+p.stack),all=to===p.bet+p.stack;
+      if(to<=s.cur||(to<s.cur+s.min&&!all))continue;
+      const was=s.cur;pay(p,to-p.bet);s.min=Math.max(s.min,to-was);s.cur=to;
+      pend=new Set(P.filter(can).map(q=>q.id));s.log.push(p.name+(was?' sube a ':' apuesta ')+to+(p.stack?'':' (all-in)'))}
+    else continue;
+    s.k++;pend.delete(p.id);settle(p.id)}
+  s.pot=P.reduce((t,p)=>t+p.tot,0);return s}
+/*END*/
+const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const f=n=>Number(n).toLocaleString('es-AR'),uid=()=>Math.random().toString(36).slice(2,10);
+const ls={get(k){try{return JSON.parse(localStorage.getItem('fichero-'+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('fichero-'+k):localStorage.setItem('fichero-'+k,JSON.stringify(v))}catch{}}};
+const DEN=[[5000,'#e0792b'],[1000,'#c79a00'],[500,'#7a45c9'],[100,'#26222b'],[25,'#1f8a5b'],[5,'#d8304a'],[1,'#3f7fd0']];
+const pile=(c,n,l)=>`<div class="pile" style="--c:${c}">${'<i></i>'.repeat(n)}${l?`<b>${l}</b>`:''}</div>`;
+const piles=x=>{const o=[];for(const[d,c]of DEN){let n=Math.floor(x/d);x-=n*d;if(d>=100){/* deja cambio para que se vean fichas chicas */if(n>1||(n&&d>=1000)){n--;x+=d}}if(n)o.push(pile(c,Math.min(n,10),(n>10?n+'×':'')+f(d)))}return o.join('')};
+$('hero').innerHTML=[[3,4],[5,9],[2,6],[4,3]].map(([d,n])=>pile(DEN[d][1],n)).join('');
+
+const API='https://yywzgdunfilhfuvjqtdq.supabase.co',KEY='sb_publishable_CDNyVcE858-g17QYc8rCXw_CDQG7gF5';
+let mesa=null,acts=[],st=null,tok=ls.get('token'),me=null,adm=false,users=[],ver=0,proxy=false,put=0,sel=[],busy=false,ready=false,tt,lastK='',lastTurn=null,loop=0;
+const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)};
+const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
+const ERR={tarde:'Alguien jugó justo antes. Fijate cómo quedó la mesa.',permiso:'Eso solo lo puede hacer Nico.',mal:'Esa jugada no es válida.',clave:'Usuario o contraseña incorrectos.',espera:'Muchos intentos. Esperá 3 minutos.',corta:'La contraseña nueva tiene que tener 6 letras o más.'};
+async function rpc(fn,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
+  try{const q=await fetch(API+'/rest/v1/rpc/'+fn,{method:'POST',signal:c.signal,cache:'no-store',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!q.ok)throw Error('http '+q.status);const x=await q.text(),j=x?JSON.parse(x):null;
+    if(j?.error==='sesion'&&tok){exit();toast('Volvé a entrar con tu usuario.')}return j}finally{clearTimeout(t)}}
+function exit(){tok=null;ls.set('token',null);mesa=null;acts=[];ver=0;me=null;ready=false;say('');render()}
+let pulling=null;
+const pull=()=>pulling||(pulling=(async()=>{const t=tok;try{const j=await rpc('estado',{token:t,v:ver});if(t!==tok||!j||j.error)return;say('');
+    if('usuarios'in j){ver=j.v;mesa=j.mesa;acts=j.acts;users=j.usuarios;me=j.yo.id;adm=j.yo.admin;ready=true;render()}}
+  catch{if(t===tok)say(navigator.onLine===false?'Sin internet. Reintentando…':'No llego a la mesa. Reintentando…')}finally{pulling=null}})());
+const tick=async()=>{clearTimeout(loop);if(tok&&!document.hidden)await pull();clearTimeout(loop);loop=setTimeout(tick,1300)};
+async function run(fn){if(busy)return;busy=true;render();let ok=false;
+  try{const j=await fn();if(j?.error&&j.error!=='sesion')toast(ERR[j.error]||'No se pudo.');else ok=true}catch{toast('No sé si se guardó: falló la conexión. Mirá la mesa antes de repetir.')}
+  if(tok){await pulling;await pull()}busy=false;render();return ok}
+const act=a=>{const h=mesa.hand,k=st.k;return run(()=>rpc('jugar',{token:tok,hand:h,a:{...a,k}}))};
+const base=(s,dealer)=>({sb:s.sb,bb:s.bb,ini:s.ini,dealer,players:s.P.map(({id,name,stack,buy,out})=>({id,name,stack,buy,out:!!out}))});
+const deal=()=>{if(!st.done)return;const d=mesa.n?after(st.P,st.dealer,p=>!p.out&&p.stack>0).id:st.P.find(p=>!p.out&&p.stack>0).id,{prev,...cur}=mesa,v=ver;
+  run(()=>rpc('mano',{token:tok,v,doc:{hand:uid(),n:mesa.n+1,live:true,base:base(st,d),prev:cur}}))};
+const undo=()=>{const v=ver;run(()=>rpc('deshacer',{token:tok,v}))};
+
+/* inicio */
+let draft=ls.get('orden')||[];
+const drawNames=()=>{draft=draft.filter(i=>users.some(u=>u.id===i));$('names').innerHTML=users.map(u=>{const i=draft.indexOf(u.id);return `<button data-i="${esc(u.id)}" aria-pressed="${i>=0}">${i>=0?i+1+'. ':''}${esc(u.name)}</button>`}).join('');$('start').disabled=busy||draft.length<2;$('start').textContent=draft.length<2?'Elegí al menos dos':'Repartir las fichas'};
+$('names').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.i;draft=draft.includes(i)?draft.filter(x=>x!==i):[...draft,i];ls.set('orden',draft);drawNames();$('names').querySelector(`[data-i="${i}"]`)?.focus()};
+const int=(i,m)=>Math.max(m,Math.floor(+$(i).value||0));
+$('start').onclick=()=>{const ini=int('ini',1),bb=int('bb',1),sb=Math.min(int('sb',0),bb),v=ver;
+  const players=draft.map(id=>({id,name:users.find(u=>u.id===id).name,stack:ini,buy:ini,out:false}));
+  run(()=>rpc('mano',{token:tok,v,doc:{hand:uid(),n:0,live:false,base:{sb,bb,ini,dealer:players[0].id,players}}}))};
+
+/* mesa */
+function render(){
+  $('login').hidden=!!tok;$('acc').hidden=!tok||!ready;$('setup').hidden=!tok||!ready||!!mesa||!adm;$('wait').hidden=!tok||!ready||!!mesa||adm;$('game').hidden=!tok||!mesa;
+  if(!tok||!mesa){document.title='Fichero de póker';if(tok&&ready&&adm)drawNames();return}
+  st=play(mesa,acts.map(a=>a.t==='add'?{...a,id:a.pid}:a));const P=st.P,N=P.length;
+  const kk=mesa.hand+'/'+st.k+'/'+st.done;if(kk!==lastK){lastK=kk;put=0;sel=[];proxy=false}
+  const tk=st.turn===me?kk:null;if(tk&&tk!==lastTurn)try{navigator.vibrate?.(200)}catch{}lastTurn=tk;
+  document.title=tk?'¡Te toca!':'Fichero de póker';
+  $('ttl').textContent=mesa.live?'Mano '+st.n:'Todos con sus fichas';
+  const la=acts.at(-1);$('undo').hidden=!(la?adm||la.by===me:adm&&mesa.prev);$('undo').disabled=busy;$('reset').hidden=!adm;
+  const off=Math.max(0,P.findIndex(p=>p.id===me));
+  $('table').innerHTML=P.map((p,i)=>{const a=Math.PI/2+(i-off)*2*Math.PI/N,x=50+Math.cos(a)*37.5,y=50+Math.sin(a)*42;
+    const sub=st.done?(p.out?'afuera':''):p.fold?'se fue':!p.in?'no juega':p.stack===0?'all-in':p.bet?'puso '+f(p.bet):'';
+    return `<div class="seat ${p.id===st.turn?'turn':''} ${p.fold||p.out||(!st.done&&!p.in)?'off':''}" style="left:${x}%;top:${y}%"><span>${esc(p.name)}</span><div class="num">${f(p.stack)}</div><small>${sub||'&nbsp;'}</small>${mesa.live&&p.id===st.dealer?'<em title="Botón: reparte">D</em>':''}</div>`}).join('')+
+    `<div id="mid">${st.done?`<p>Ciegas</p><div class="num" style="font-size:28px">${f(st.sb)} / ${f(st.bb)}</div>`:`<p>${STREET[st.street]} · Pozo</p><div class="num">${f(st.pot)}</div><p>${['Dos cartas para cada uno','Den vuelta tres cartas','Den vuelta la cuarta','Den vuelta la quinta',''][st.street]}</p>`}</div>`;
+  $('log').innerHTML=st.log.map(l=>`<li>${esc(l)}</li>`).join('');
+  panel()}
+const nm=id=>esc(st.P.find(p=>p.id===id).name);
+function panel(){const el=$('panel'),dis=ready&&!busy?'':'disabled';let h='';
+  const mine=st.P.find(p=>p.id===me);
+  if(st.done){
+    const n=st.P.filter(p=>!p.out&&p.stack>0).length;
+    h=(st.res?`<h2>${st.res.map(x=>`${nm(x.id)} se lleva ${f(x.amt)}`).join('<br>')}</h2>`:'')+
+    (mine?`<div><p class="lbl">Tus fichas</p><div class="num big">${f(mine.stack)}</div></div><div class="piles">${piles(mine.stack)}</div>`:'')+
+    `<button class="go" data-a="deal" ${n<2?'disabled':dis}>${n<2?'Faltan jugadores con fichas':'Empezar mano '+(st.n+1)}</button>
+    <div>${st.P.map(p=>{const d=p.stack-p.buy;return `<div class="pl"><span>${esc(p.name)}${p.out?' (afuera)':''}</span><b>${f(p.stack)} ${d?`(${d>0?'+':'−'}${f(Math.abs(d))})`:''}</b>${adm?`<button data-a="edit" data-id="${esc(p.id)}" ${dis}>Fichas</button>`:'<i></i>'}</div>`}).join('')}</div>
+    ${mine&&!adm?`<button data-a="self" ${dis}>${mine.out?'Volver a la mesa':'Levantarme de la mesa'}</button>`:''}${adm?`<div class="acts"><button data-a="new" ${users.every(u=>st.P.some(p=>p.id===u.id))?'disabled':dis}>Sumar jugador</button><button data-a="blinds" ${dis}>Cambiar ciegas</button></div>`:''}`;
+  }else if(st.street===4){
+    const pt=pots(st.P);h=`<h2>¿Quién ganó?</h2><p>${st.runout?'Den vuelta las cartas que faltan y muestren.':'Muestren las cartas.'} Si empatan, marcá a todos los que empataron.</p>`+
+    pt.map((x,i)=>x.who.length<2?`<p>${f(x.amt)} vuelven a ${nm(x.who[0])}.</p>`:`<div class="stack" style="gap:8px"><b>${pt.filter(z=>z.who.length>1).length>1?(i?'Pozo paralelo':'Pozo principal'):'Pozo'}: ${f(x.amt)}</b><div class="opt">${x.who.map(id=>`<button data-a="w" data-i="${i}" data-id="${esc(id)}" aria-pressed="${!!sel[i]?.includes(id)}">${nm(id)}</button>`).join('')}</div></div>`).join('')+
+    `<button class="go" data-a="win" ${pt.every((x,i)=>x.who.length<2||sel[i]?.length)?dis:'disabled'}>Entregar el pozo</button>`;
+  }else{
+    const t=st.P.find(p=>p.id===st.turn),my=!!mine&&mine===t||(adm&&proxy),p=my?t:mine||t,need=Math.min(Math.max(0,st.cur-p.bet),p.stack);
+    put=Math.min(put,p.stack);const to=p.bet+put,all=put===p.stack,ok=to>st.cur&&(all||to>=st.cur+st.min);
+    const callable=p.stack>need;
+    h=`<div class="row"><div class="x"><p class="lbl">${p===mine?'Tus fichas':'Fichas de '+esc(p.name)}</p><div class="num big">${f(p.stack-(my?put:0))}</div></div>${my&&put?`<div style="text-align:right"><p class="lbl">Ponés</p><div class="num big" style="color:var(--sun)">${f(put)}</div></div>`:''}</div><div class="piles">${piles(p.stack-(my?put:0))}</div>`;
+    if(!my)h+=`<h2>${p.fold?'Te fuiste de esta mano. ':''}Le toca a ${esc(t.name)}</h2>${adm?`<button data-a="proxy">Jugar por ${esc(t.name)}</button>`:''}`;
+    else{const chips=DEN.filter(([d])=>d<=p.stack&&(d>1||st.sb%5||st.bb%5||p.stack%5)).slice(-5).reverse();
+      h+=`<h2>${p===mine?'Te toca':'Jugás por '+esc(p.name)}</h2>`+(callable?`<div><p class="lbl">Tocá fichas para apostar o subir</p><div class="row" style="margin-top:8px;gap:6px">${chips.map(([d,c])=>`<button class="chip" style="--c:${c}" data-a="chip" data-x="${d}" aria-label="Poner ficha de ${d}" ${put+d>p.stack?'disabled':''}>${d>=1000?d/1000+'k':d}</button>`).join('')}</div></div>
+      <div class="row presets"><button data-a="to" data-x="${st.cur+st.min-p.bet}">Mínimo</button><button data-a="to" data-x="${need+Math.floor((st.pot+need)/2)}">½ pozo</button><button data-a="to" data-x="${need+st.pot+need}">Pozo</button><button data-a="to" data-x="${p.stack}">All-in</button><button data-a="to" data-x="0" ${put?'':'disabled'}>Borrar</button></div>`:'')+
+      `<div class="acts"><button data-a="fold" ${dis}>Me voy</button><button data-a="call" class="${put?'':'go'}" ${dis}>${need?(need===p.stack?'All-in ':'Pagar ')+f(need):'Pasar'}</button>${put?`<button data-a="raise" class="go wide" ${ok?dis:'disabled'}>${ok?(all?'All-in: ':'')+(st.cur?'Subir a ':'Apostar ')+f(to):'El mínimo es '+(st.cur?'subir a ':'')+f(st.cur+st.min)}</button>`:''}</div>`}
+  }
+  const fk=document.activeElement?.closest?.('#panel [data-a]')?.dataset;el.innerHTML=h;
+  if(fk){const s=`[data-a="${fk.a}"]`+(fk.x?`[data-x="${fk.x}"]`:'')+(fk.id?`[data-id="${fk.id}"]`:'');el.querySelector(s)?.focus({preventScroll:true})}}
+let ed=null;
+$('panel').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const{a,x,id,i}=b.dataset,turn=st.turn;
+  if(a==='deal')deal();else if(a==='proxy'){proxy=true;panel()}else if(a==='self')act({t:'out',p:me,x:!st.P.find(p=>p.id===me).out});
+  else if(a==='chip'){put+=+x;panel()}else if(a==='to'){put=+x;panel()}
+  else if(a==='fold'||a==='call')act({t:a,p:turn});
+  else if(a==='raise')act({t:'raise',p:turn,x:st.P.find(p=>p.id===turn).bet+put});
+  else if(a==='w'){const s=sel[i]||[];sel[i]=s.includes(id)?s.filter(z=>z!==id):[...s,id];panel()}
+  else if(a==='win'){const n=pots(st.P).length;act({t:'win',w:Object.fromEntries(Array.from({length:n},(_,j)=>[j,sel[j]||[]]))})}
+  else if(a==='edit'){ed=id;const p=st.P.find(p=>p.id===id);$('dt').textContent=p.name;$('amt').value=st.ini;$('dout').textContent=p.out?'Vuelve a la mesa':'Se levanta de la mesa';$('dlg').showModal()}
+  else if(a==='new'){$('nn').innerHTML=users.filter(u=>!st.P.some(p=>p.id===u.id)).map(u=>`<button data-i="${esc(u.id)}">${esc(u.name)}</button>`).join('');$('dlgn').showModal()}
+  else if(a==='blinds'){$('b1').value=st.sb;$('b2').value=st.bb;$('dlgb').showModal()}};
+$('fdlg').onsubmit=e=>e.preventDefault();
+$('dadd').onclick=()=>{const x=int('amt',0);if(!x)return;$('dlg').close();act({t:'buy',p:ed,x})};
+$('dset').onclick=()=>{if($('amt').value==='')return;$('dlg').close();act({t:'set',p:ed,x:int('amt',0)})};
+$('dout').onclick=()=>{$('dlg').close();act({t:'out',p:ed,x:!st.P.find(p=>p.id===ed).out})};
+$('nn').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('dlgn').close();const u=users.find(u=>u.id===b.dataset.i);act({t:'add',pid:u.id,name:u.name})};
+$('fb').onsubmit=e=>{e.preventDefault();const bb=int('b2',1);$('dlgb').close();act({t:'blinds',bb,sb:Math.min(int('b1',0),bb)})};
+for(const[b,d]of[['dx','dlg'],['nx','dlgn'],['bx','dlgb'],['px','dlgp']])$(b).onclick=()=>$(d).close();
+$('undo').onclick=undo;
+let arm=0;$('reset').onclick=()=>{if(Date.now()-arm>4000){arm=Date.now();$('reset').textContent='Tocá de nuevo para borrar esta partida';setTimeout(()=>$('reset').textContent='Terminar y empezar otra partida',4000);return}
+  arm=0;const v=ver;draft=st.P.map(p=>p.id);ls.set('orden',draft);run(()=>rpc('mano',{token:tok,v,doc:null}))};
+
+/* sesión */
+$('flog').onsubmit=async e=>{e.preventDefault();const b=$('flog').querySelector('button');b.disabled=true;
+  try{const j=await rpc('entrar',{usuario:$('us').value,clave:$('pw').value.trim()});if(j.error)toast(ERR[j.error]);else{tok=j.token;ls.set('token',tok);$('pw').value='';say('Entrando a la mesa…');render();await pull()}}catch{toast('Sin conexión. Probá de nuevo.')}b.disabled=false};
+$('out').onclick=()=>{const t=tok;exit();rpc('salir',{token:t}).catch(()=>{})};
+$('chg').onclick=()=>$('dlgp').showModal();
+$('fp').onsubmit=e=>{e.preventDefault();rpc('cambiar_clave',{token:tok,vieja:$('p1').value,nueva:$('p2').value.trim()}).then(j=>{if(j.error)return toast(j.error==='clave'?'La contraseña actual no es esa.':ERR[j.error]);$('fp').reset();$('dlgp').close();toast('Contraseña cambiada.')}).catch(()=>toast('Sin conexión. Probá de nuevo.'))};
+const awake=()=>{if(!document.hidden)navigator.wakeLock?.request('screen').catch(()=>{})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();tick()}});document.addEventListener('click',awake,{once:true});
+if(!tok)say('');render();tick();
+}</script></body></html>
